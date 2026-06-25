@@ -56,7 +56,7 @@ export const AssistanceExercisePicker = forwardRef<
     commitOnBlur = false,
     allowCreateOnCommit = true,
     allowCreateOnBlur = false,
-    className = "min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-base text-white",
+    className = "min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-base text-white combobox-control",
     placeholder = "Movement…",
     "aria-label": ariaLabel = "Movement",
   },
@@ -137,11 +137,11 @@ export const AssistanceExercisePicker = forwardRef<
   }
 
   return (
-    <>
+    <div className="relative w-full">
       <input
         type="text"
         list={listId}
-        className={className}
+        className={`combobox-control ${className}`}
         value={text}
         placeholder={placeholder}
         aria-label={ariaLabel}
@@ -152,6 +152,20 @@ export const AssistanceExercisePicker = forwardRef<
           skipBlurCommitRef.current = false;
         }}
       />
+      <span className="select-chevron" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </span>
       <datalist
         id={listId}
         onMouseDown={() => {
@@ -169,7 +183,7 @@ export const AssistanceExercisePicker = forwardRef<
           />
         ))}
       </datalist>
-    </>
+    </div>
   );
 });
 

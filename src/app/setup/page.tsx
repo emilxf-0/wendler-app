@@ -954,7 +954,7 @@ function TmEstimator({
         <label className="flex flex-col gap-2 text-base">
           <span className="text-zinc-300">Lift</span>
           <select
-            className="touch-control rounded-xl border border-zinc-700 bg-zinc-950 text-white"
+            className="touch-control select-control rounded-xl border border-zinc-700 bg-zinc-950 text-white"
             value={lift}
             onChange={(e) => setLift(e.target.value as LiftId)}
           >

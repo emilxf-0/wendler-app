@@ -14,12 +14,15 @@ import {
   type AssistanceTemplateEntry,
   type CustomAssistanceExercise,
 } from "@/lib/domain/assistanceCatalog";
-import type { AssistanceSetRow } from "@/lib/db/schema";
+import { listAllSessions } from "@/lib/db";
+import type { AssistanceSetRow, SessionRow } from "@/lib/db/schema";
 import { optionalFiniteNumberFromInput } from "@/lib/numericInput";
 import {
   AssistanceExercisePicker,
   type AssistanceExercisePickerHandle,
 } from "@/components/AssistanceExercisePicker";
+import { AssistancePersonalBest } from "@/components/AssistancePersonalBest";
+import { AssistanceLastSession } from "@/components/AssistanceLastSession";
 
 export type AssistanceLine = AssistanceSetRow & { clientKey: string };
 
@@ -269,10 +272,12 @@ function BulkAddForm({
   customExercises,
   onCreateCustom,
   onAdd,
+  sessions,
 }: {
   customExercises: CustomAssistanceExercise[];
   onCreateCustom: (exercise: CustomAssistanceExercise) => void;
   onAdd: (rows: Array<{ exerciseId: string; reps: number; weightKg: number | null }>) => void;
+  sessions: SessionRow[];
 }) {
   const [category, setCategory] = useState<AssistanceCategory>("push");
   const [exerciseId, setExerciseId] = useState("");
@@ -280,6 +285,20 @@ function BulkAddForm({
   const [repsText, setRepsText] = useState("10");
   const [weightText, setWeightText] = useState("");
   const pickerRef = useRef<AssistanceExercisePickerHandle>(null);
+
+  function applyLastSession(values: {
+    exerciseId: string;
+    sets: number;
+    reps: number;
+    weightKg: number | null;
+  }) {
+    const cat = assistanceCategoryOf(values.exerciseId, customExercises);
+    if (cat) setCategory(cat);
+    setExerciseId(values.exerciseId);
+    setSetsText(String(values.sets));
+    setRepsText(String(values.reps));
+    setWeightText(values.weightKg == null ? "" : String(values.weightKg));
+  }
 
   function handleAdd() {
     const resolvedId = pickerRef.current?.commit() || exerciseId;
@@ -323,16 +342,28 @@ function BulkAddForm({
 
   return (
     <div className="space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/40 p-4">
-      <h3 className="text-sm font-medium text-zinc-300">Bulk add</h3>
-      <p className="text-sm text-zinc-500">
-        Sets and reps are starting values — edit each set in the checklist
-        before checking off.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-medium text-zinc-300">Bulk add</h3>
+          <p className="mt-1 text-sm text-zinc-500">
+            Sets and reps are starting values — edit each set in the checklist
+            before checking off.
+          </p>
+        </div>
+        <AssistanceLastSession
+          exerciseId={exerciseId}
+          resolveExerciseId={() => pickerRef.current?.commit() || exerciseId}
+          customExercises={customExercises}
+          sessions={sessions}
+          onApplyToBulkAdd={applyLastSession}
+          onAddVariedSets={onAdd}
+        />
+      </div>
       <div className="flex flex-wrap items-end gap-2 sm:gap-3">
         <label className="min-w-[min(100%,10rem)] flex-1">
           <span className="mb-1 block text-xs text-zinc-500">Category</span>
           <select
-            className="min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-base text-white"
+            className="select-control min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-base text-white"
             value={category}
             onChange={(e) => {
               setCategory(e.target.value as AssistanceCategory);
@@ -357,6 +388,7 @@ function BulkAddForm({
             onExerciseIdChange={setExerciseId}
             onCreateCustom={onCreateCustom}
             allowCreateOnCommit
+            commitOnBlur
           />
         </label>
         <label className="flex w-[4.5rem] flex-col gap-1 text-xs text-zinc-500">
@@ -489,6 +521,7 @@ function ChecklistByCategory({
   category,
   items,
   customExercises,
+  sessions,
   repsDraftByKey,
   onRepsDraftChange,
   onRepsDraftClear,
@@ -498,6 +531,7 @@ function ChecklistByCategory({
   category: AssistanceCategory;
   items: AssistanceWorkItem[];
   customExercises: CustomAssistanceExercise[];
+  sessions: SessionRow[];
   repsDraftByKey: Record<string, string>;
   onRepsDraftChange: (clientKey: string, raw: string) => void;
   onRepsDraftClear: (clientKey: string) => void;
@@ -519,10 +553,17 @@ function ChecklistByCategory({
       </h3>
       {groups.map((group) => (
         <div key={group.exerciseId} className="space-y-3">
-          <div className="flex flex-wrap justify-between gap-3 text-base sm:text-lg">
-            <span className="font-medium text-zinc-300">
-              {assistanceDisplayName(group.exerciseId, customExercises)}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-base sm:text-lg">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <span className="font-medium text-zinc-300">
+                {assistanceDisplayName(group.exerciseId, customExercises)}
+              </span>
+              <AssistancePersonalBest
+                exerciseId={group.exerciseId}
+                customExercises={customExercises}
+                sessions={sessions}
+              />
+            </div>
             <span className="font-medium text-emerald-300">
               {group.items.length} set{group.items.length === 1 ? "" : "s"}
             </span>
@@ -568,10 +609,15 @@ export function AssistanceSection({
   onCustomExercisesChange: (next: CustomAssistanceExercise[]) => void;
 }) {
   const [statusFlash, setStatusFlash] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [repsDraftByKey, setRepsDraftByKey] = useState<Record<string, string>>(
     {},
   );
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    void listAllSessions().then(setSessions);
+  }, []);
 
   function handleCreateCustom(exercise: CustomAssistanceExercise) {
     if (customExercises.some((c) => c.id === exercise.id)) return;
@@ -701,6 +747,7 @@ export function AssistanceSection({
 
       <BulkAddForm
         customExercises={customExercises}
+        sessions={sessions}
         onCreateCustom={handleCreateCustom}
         onAdd={(rows) => {
           appendUnchecked(rows);
@@ -727,6 +774,7 @@ export function AssistanceSection({
               category={cat}
               items={items}
               customExercises={customExercises}
+              sessions={sessions}
               repsDraftByKey={repsDraftByKey}
               onRepsDraftChange={(clientKey, raw) =>
                 setRepsDraftByKey((d) => ({ ...d, [clientKey]: raw }))

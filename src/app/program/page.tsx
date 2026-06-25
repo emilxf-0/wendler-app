@@ -498,7 +498,7 @@ function BackfillSection({
           <label className="flex flex-col gap-2 text-base">
             <span className="text-zinc-400">Phase</span>
             <select
-              className="touch-control rounded-xl border border-zinc-700 bg-zinc-950 text-white"
+              className="touch-control select-control rounded-xl border border-zinc-700 bg-zinc-950 text-white"
               value={adv.phase}
               onChange={(e) =>
                 setAdv((a) => ({
