@@ -58,6 +58,26 @@ export function presetAnchorWeek1(
   };
 }
 
+/**
+ * After finishing all Anchor cycles in real life — land on 7th-week TM Test at session slot 0.
+ * Caller picks whether TM review is still pending (mirrors in-app transition) or already handled.
+ */
+export function presetTmTestAfterAnchorBlock(
+  program: ActiveProgramSnapshot,
+  pendingTmBump: boolean,
+): ActiveProgramSnapshot {
+  return {
+    ...program,
+    phase: "tm_test",
+    microWeek: 1,
+    workoutIndexInMicroWeek: 0,
+    leaderCyclesCompleted: 0,
+    anchorCyclesCompleted: 0,
+    pendingTmRestartToLeader: false,
+    pendingTmBump,
+  };
+}
+
 export type AdvancedPositionPatch = {
   phase: Phase;
   microWeek: number;

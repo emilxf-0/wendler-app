@@ -351,7 +351,9 @@ function TodayLogger({
             ? "Leader"
             : snapshot.phase === "anchor"
               ? "Anchor"
-              : "Deload"}
+              : snapshot.phase === "tm_test"
+                ? "TM Test"
+                : "Deload"}
         </p>
       </header>
 

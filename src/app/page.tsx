@@ -32,7 +32,9 @@ export default function HomePage() {
         ? "Leader"
         : program.phase === "anchor"
           ? "Anchor"
-          : "7th week · Deload";
+          : program.phase === "tm_test"
+            ? "7th week · TM Test"
+            : "7th week · Deload";
     setPhaseLabel(phase);
   }, []);
 

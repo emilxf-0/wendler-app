@@ -20,7 +20,7 @@ export const WENDLER_FULL_BACKUP_SCHEMA_VERSION = 1;
 /** Upper bound for import size (~6 sessions/wk × 52 × 80 yr with headroom). */
 export const BACKUP_IMPORT_SESSION_LIMIT = 25_000;
 
-const PHASES: readonly Phase[] = ["leader", "deload", "anchor"];
+const PHASES: readonly Phase[] = ["leader", "deload", "anchor", "tm_test"];
 const MICRO_WEEKS: readonly MicroWeek[] = [1, 2, 3];
 
 function isLiftId(v: unknown): v is LiftId {

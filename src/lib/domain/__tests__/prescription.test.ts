@@ -70,6 +70,33 @@ describe("buildWorkoutPrescription · warmups", () => {
     });
     expect(deload.warmupSets).toEqual([]);
   });
+
+  it("omits warmups and supplemental on TM Test with 70/80/90/100 ladder", () => {
+    const tmTest = buildWorkoutPrescription({
+      lift: "squat",
+      template: bbb,
+      phase: "tm_test",
+      microWeek: 1,
+      tm: 100,
+      supplementalLift: "squat",
+      supplementalTm: 100,
+      roundingIncrement: 2.5,
+      supplementalBbbPercentOverride: null,
+      bbbLeaderMainTopSet: "amrap",
+    });
+    expect(tmTest.phaseLabel).toBe("7th week · TM Test");
+    expect(tmTest.warmupSets).toEqual([]);
+    expect(tmTest.supplemental).toEqual([]);
+    expect(tmTest.mainSets.map((s) => s.label)).toEqual([
+      "70% × 5",
+      "80% × 5",
+      "90% × 5",
+      "100% × 3–5",
+    ]);
+    expect(tmTest.mainSets.map((s) => s.percentTm)).toEqual([
+      0.7, 0.8, 0.9, 1.0,
+    ]);
+  });
 });
 
 describe("buildWorkoutPrescription · BBB leader mains", () => {

@@ -7,6 +7,7 @@ import {
   applyAdvancedProgramPosition,
   presetAnchorWeek1,
   presetDeloadAfterLeaderBlock,
+  presetTmTestAfterAnchorBlock,
   type AdvancedPositionPatch,
 } from "@/lib/domain/programBackfill";
 import { defaultActiveProgram, rowToSnapshot } from "@/lib/domain/programFlow";
@@ -69,7 +70,8 @@ export default function ProgramPage() {
         <h1 className="text-3xl font-semibold text-white sm:text-4xl">Program</h1>
         <p className="mt-3 text-base leading-relaxed text-zinc-400 sm:text-lg">
           Pick a Leader template for volume phases and an Anchor template for
-          sharper intensity work. Deload weeks bridge the two automatically.
+          sharper intensity work. A 7th-week Deload follows Leader; a 7th-week TM
+          Test follows Anchor before the next Leader block.
         </p>
         {savedFlash ? (
           <p className="mt-3 text-base text-emerald-400" role="status">
@@ -487,6 +489,36 @@ function BackfillSection({
               Skip or past 7th-week deload
             </span>
           </button>
+          <button
+            type="button"
+            className="min-h-12 rounded-xl border border-zinc-600 bg-zinc-900/80 px-5 py-3 text-left text-base font-medium text-zinc-100 transition hover:border-emerald-600/60 hover:bg-zinc-900"
+            onClick={() =>
+              void persist({
+                ...row,
+                ...presetTmTestAfterAnchorBlock(snap, false),
+              })
+            }
+          >
+            After Anchor → TM Test{" "}
+            <span className="block text-sm font-normal text-zinc-500">
+              TMs already match Setup; no Dashboard hold
+            </span>
+          </button>
+          <button
+            type="button"
+            className="min-h-12 rounded-xl border border-zinc-600 bg-zinc-900/80 px-5 py-3 text-left text-base font-medium text-zinc-100 transition hover:border-amber-700/50 hover:bg-zinc-900"
+            onClick={() =>
+              void persist({
+                ...row,
+                ...presetTmTestAfterAnchorBlock(snap, true),
+              })
+            }
+          >
+            After Anchor → TM Test + TM review{" "}
+            <span className="block text-sm font-normal text-zinc-500">
+              Show Dashboard card before logging
+            </span>
+          </button>
         </div>
       </div>
 
@@ -510,6 +542,7 @@ function BackfillSection({
               <option value="leader">Leader</option>
               <option value="deload">7th week · Deload</option>
               <option value="anchor">Anchor</option>
+              <option value="tm_test">7th week · TM Test</option>
             </select>
           </label>
           <label className="flex flex-col gap-2 text-base">

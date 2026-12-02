@@ -95,7 +95,7 @@ describe("advanceAfterCompletedWorkout", () => {
     expect(next.pendingTmRestartToLeader).toBe(false);
   });
 
-  it("flags Anchor block complete separately from TM hold", () => {
+  it("enters TM Test after completing Anchor cycles target", () => {
     const program = baseProgram({
       phase: "anchor",
       microWeek: 3,
@@ -105,8 +105,11 @@ describe("advanceAfterCompletedWorkout", () => {
       anchorCyclesTarget: 2,
     });
     const { next } = advanceAfterCompletedWorkout(program);
+    expect(next.phase).toBe("tm_test");
+    expect(next.microWeek).toBe(1);
+    expect(next.workoutIndexInMicroWeek).toBe(0);
     expect(next.pendingTmBump).toBe(true);
-    expect(next.pendingTmRestartToLeader).toBe(true);
+    expect(next.pendingTmRestartToLeader).toBe(false);
     expect(next.anchorCyclesCompleted).toBe(0);
   });
 
@@ -121,6 +124,23 @@ describe("advanceAfterCompletedWorkout", () => {
     expect(next.phase).toBe("anchor");
     expect(next.microWeek).toBe(1);
     expect(next.workoutIndexInMicroWeek).toBe(0);
+  });
+
+  it("transitions TM Test to Leader after frequency sessions", () => {
+    const program = baseProgram({
+      phase: "tm_test",
+      microWeek: 1,
+      workoutIndexInMicroWeek: 3,
+      frequency: 4,
+      leaderCyclesCompleted: 2,
+      anchorCyclesCompleted: 1,
+    });
+    const { next } = advanceAfterCompletedWorkout(program);
+    expect(next.phase).toBe("leader");
+    expect(next.microWeek).toBe(1);
+    expect(next.workoutIndexInMicroWeek).toBe(0);
+    expect(next.leaderCyclesCompleted).toBe(0);
+    expect(next.anchorCyclesCompleted).toBe(0);
   });
 });
 

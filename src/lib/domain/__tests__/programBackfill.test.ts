@@ -5,6 +5,7 @@ import {
   maxWorkoutIndexInMicroWeek,
   presetAnchorWeek1,
   presetDeloadAfterLeaderBlock,
+  presetTmTestAfterAnchorBlock,
 } from "@/lib/domain/programBackfill";
 import type { ActiveProgramSnapshot } from "@/lib/domain/types";
 import { SESSIONS_PER_MICRO_WEEK } from "@/lib/domain/types";
@@ -68,6 +69,26 @@ describe("presets", () => {
     expect(out.anchorCyclesCompleted).toBe(0);
     expect(out.pendingTmBump).toBe(false);
     expect(out.pendingTmRestartToLeader).toBe(false);
+  });
+
+  it("presetTmTestAfterAnchorBlock lands on tm_test with chosen bump flag", () => {
+    const p = baseProgram({
+      phase: "anchor",
+      anchorCyclesCompleted: 2,
+      pendingTmBump: true,
+      pendingTmRestartToLeader: true,
+    });
+    const a = presetTmTestAfterAnchorBlock(p, false);
+    expect(a.phase).toBe("tm_test");
+    expect(a.microWeek).toBe(1);
+    expect(a.workoutIndexInMicroWeek).toBe(0);
+    expect(a.leaderCyclesCompleted).toBe(0);
+    expect(a.anchorCyclesCompleted).toBe(0);
+    expect(a.pendingTmBump).toBe(false);
+    expect(a.pendingTmRestartToLeader).toBe(false);
+
+    const b = presetTmTestAfterAnchorBlock(p, true);
+    expect(b.pendingTmBump).toBe(true);
   });
 });
 

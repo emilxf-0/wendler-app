@@ -7,10 +7,11 @@ import type {
   MainSetPrescription,
   TopSetKind,
 } from "./types";
-import { LIFT_LABEL } from "./types";
+import { isSeventhWeekPhase, LIFT_LABEL } from "./types";
 import {
   buildDeloadMainSets,
   buildMainSets,
+  buildTmTestMainSets,
   buildWarmupSets,
   mainWorkingPercentAtStep,
 } from "./mainWork";
@@ -158,34 +159,38 @@ export function buildWorkoutPrescription(params: {
       ? `Leader · Week ${microWeek}`
       : phase === "anchor"
         ? `Anchor · Week ${microWeek}`
-        : "7th week · Deload";
+        : phase === "tm_test"
+          ? "7th week · TM Test"
+          : "7th week · Deload";
 
   const mainSets =
     phase === "deload"
       ? buildDeloadMainSets()
-      : buildMainSets({
-          variant: template.mainWave,
-          microWeek,
-          topSet: effectiveMainTopSet({
-            phase,
-            template,
-            bbbLeaderMainTopSet,
-          }),
-        });
+      : phase === "tm_test"
+        ? buildTmTestMainSets()
+        : buildMainSets({
+            variant: template.mainWave,
+            microWeek,
+            topSet: effectiveMainTopSet({
+              phase,
+              template,
+              bbbLeaderMainTopSet,
+            }),
+          });
 
-  const warmupSets = phase === "deload" ? [] : buildWarmupSets();
+  const seventhWeek = isSeventhWeekPhase(phase);
+  const warmupSets = seventhWeek ? [] : buildWarmupSets();
 
-  const supplemental =
-    phase === "deload"
-      ? []
-      : supplementalRows({
-          supplementalLift,
-          supplementalTm,
-          roundingIncrement,
-          template,
-          microWeek,
-          supplementalBbbPercentOverride,
-        });
+  const supplemental = seventhWeek
+    ? []
+    : supplementalRows({
+        supplementalLift,
+        supplementalTm,
+        roundingIncrement,
+        template,
+        microWeek,
+        supplementalBbbPercentOverride,
+      });
 
   return {
     lift,

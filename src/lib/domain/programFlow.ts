@@ -135,6 +135,18 @@ export function advanceAfterCompletedWorkout(
     return { next, milestones };
   }
 
+  if (next.phase === "tm_test") {
+    if (next.workoutIndexInMicroWeek >= freq) {
+      next.workoutIndexInMicroWeek = 0;
+      next.phase = "leader";
+      next.microWeek = 1;
+      next.leaderCyclesCompleted = 0;
+      next.anchorCyclesCompleted = 0;
+      milestones.push("TM Test complete — starting Leader block.");
+    }
+    return { next, milestones };
+  }
+
   if (next.workoutIndexInMicroWeek >= freq) {
     next.workoutIndexInMicroWeek = 0;
     const prevWeek = next.microWeek;
@@ -170,12 +182,12 @@ export function advanceAfterCompletedWorkout(
           "Review or bump training maxes on the Dashboard before continuing.",
         );
         if (next.anchorCyclesCompleted >= next.anchorCyclesTarget) {
-          next.pendingTmRestartToLeader = true;
-          next.anchorCyclesCompleted = 0;
+          next.phase = "tm_test";
           next.microWeek = 1;
           next.workoutIndexInMicroWeek = 0;
+          next.anchorCyclesCompleted = 0;
           milestones.push(
-            "Anchor block finished — after TM review the app will restart your next block in Leader.",
+            "Anchor block finished — run your 7th-week TM Test before the next Leader.",
           );
         }
       }

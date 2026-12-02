@@ -106,6 +106,16 @@ export function buildDeloadMainSets(): MainSetPrescription[] {
   ];
 }
 
+/** Post-Anchor 7th-week TM Test — work up to a hard set at training max. */
+export function buildTmTestMainSets(): MainSetPrescription[] {
+  return [
+    { percentTm: 0.7, repsTarget: 5, label: "70% × 5" },
+    { percentTm: 0.8, repsTarget: 5, label: "80% × 5" },
+    { percentTm: 0.9, repsTarget: 5, label: "90% × 5" },
+    { percentTm: 1.0, repsTarget: 5, label: "100% × 3–5" },
+  ];
+}
+
 export function firstMainWorkingPercent(
   variant: MainWaveVariant,
   microWeek: MicroWeek,

@@ -76,7 +76,14 @@ export interface TemplateDefinition {
   supplemental: SupplementalSpec;
 }
 
-export type Phase = "leader" | "deload" | "anchor";
+export type Phase = "leader" | "deload" | "anchor" | "tm_test";
+
+/** Deload (after Leader) and TM Test (after Anchor) — light 7th-week sessions. */
+export function isSeventhWeekPhase(
+  phase: Phase,
+): phase is "deload" | "tm_test" {
+  return phase === "deload" || phase === "tm_test";
+}
 
 export type MicroWeek = 1 | 2 | 3;
 
@@ -95,7 +102,10 @@ export interface ActiveProgramSnapshot {
   leaderCyclesCompleted: number;
   anchorCyclesCompleted: number;
   pendingTmBump: boolean;
-  /** True only after finishing the full Anchor block; Dashboard then restarts Leader. */
+  /**
+   * Legacy / advanced: when true with pendingTmBump, Dashboard finish jumps to Leader.
+   * Happy path after Anchor enters `tm_test` instead and leaves this false.
+   */
   pendingTmRestartToLeader: boolean;
   /**
    * Leader phase only: applies when `leaderTemplateId` is a BBB template (`bbb`, `bbb_351`).
