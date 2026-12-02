@@ -534,10 +534,24 @@ function TodayLogger({
       <button
         type="button"
         disabled={busy}
-        className="min-h-14 w-full rounded-2xl bg-emerald-600 py-4 text-lg font-semibold text-black hover:bg-emerald-500 disabled:opacity-50 active:bg-emerald-600"
+        aria-busy={busy}
+        aria-label={busy ? "Saving workout" : "Complete workout"}
+        className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-20 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-black shadow-lg hover:bg-emerald-500 disabled:opacity-50 active:bg-emerald-600"
         onClick={() => void handleComplete()}
       >
-        {busy ? "Saving…" : "Complete workout"}
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-7 w-7"
+          aria-hidden="true"
+        >
+          <path d="M5 13l4 4L19 7" />
+        </svg>
       </button>
     </div>
   );
